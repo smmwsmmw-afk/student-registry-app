@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>سجل الطلاب</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-text: #ffffff;
+      --danger: #dc2626;
+      --success: #16a34a;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --border: #334155;
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --primary: #3b82f6;
+        --primary-text: #ffffff;
+        --danger: #f87171;
+        --success: #4ade80;
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(74px + env(safe-area-inset-bottom));
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    .badge {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    main { max-width: 560px; margin: 0 auto; padding: 14px 14px 24px; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      font-family: inherit;
+    }
+    input:focus, textarea:focus { outline: 2px solid var(--primary); border-color: transparent; }
+    label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 5px; }
+    label:first-child { margin-top: 0; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: var(--primary-text); border-color: transparent; width: 100%; }
+    .btn-danger { color: var(--danger); }
+    .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 8px; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .between { justify-content: space-between; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      background: var(--card);
+      border: 1px solid var(--primary);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+      display: none;
+      max-width: 90%;
+      text-align: center;
+    }
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+    nav button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 4px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    nav button.active { color: var(--primary); background: rgba(37, 99, 235, 0.1); }
+    .empty { text-align: center; padding: 28px 14px; color: var(--muted); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>سجل الطلاب</h1>
+    <div class="row">
+      <button id="installBtn" type="button" class="btn btn-sm" style="display:none; background:var(--primary); color:var(--primary-text); border-color:transparent;">تثبيت التطبيق</button>
+      <span id="countBadge" class="badge">0 طلاب</span>
+    </div>
+  </header>
+
+  <div id="toast" class="toast"></div>
+
+  <main>
+    <!-- Tab 1: Students List -->
+    <section id="view-list" class="view active">
+      <div class="card">
+        <input id="searchInput" type="search" placeholder="ابحث بالاسم، رقم الطالب، أو المسار..." />
+      </div>
+      <div id="studentsList"></div>
+    </section>
+
+    <!-- Tab 2: Add / Edit Student -->
+    <section id="view-add" class="view">
+      <div class="card">
+        <div class="row between" style="margin-bottom: 10px;">
+          <strong id="formHeading">إضافة طالب جديد</strong>
+          <button id="cancelEditBtn" type="button" class="btn btn-sm" style="display:none;">إلغاء التعديل</button>
+        </div>
+        <form id="studentForm">
+          <input type="hidden" id="editingId" value="" />
+          <label for="studentId">رقم الطالب / الهوية *</label>
+          <input id="studentId" type="text" required placeholder="مثال: 1001" />
+
+          <label for="fullName">الاسم الكامل *</label>
+          <input id="fullName" type="text" required placeholder="مثال: أحمد محمود" />
+
+          <label for="phone">رقم الهاتف *</label>
+          <input id="phone" type="tel" required placeholder="050-1234567" />
+
+          <label for="track">المسار / الدورة *</label>
+          <input id="track" type="text" required placeholder="مثال: رياضيات / برمجة" />
+
+          <label for="notes">ملاحظات (اختياري)</label>
+          <textarea id="notes" rows="3" placeholder="مستوى الطالب أو أي تفاصيل إضافية..."></textarea>
+
+          <div style="margin-top: 14px;">
+            <button id="submitBtn" type="submit" class="btn btn-primary">حفظ الطالب على الهاتف</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Tab 3: Backup & Tools -->
+    <section id="view-backup" class="view">
+      <div class="card">
+        <strong>التخزين والنسخ الاحتياطي (محلي 100%)</strong>
+        <p class="muted" style="margin: 8px 0 14px;">
+          جميع البيانات محفوظة داخل جهازك فقط ولا تُرسل إلى أي سحابة. يمكنك تصدير نسخة Excel أو نسخة احتياطية JSON في أي وقت.
+        </p>
+        <div style="display:grid; gap:10px;">
+          <button id="exportCsvBtn" type="button" class="btn">تصدير جدول Excel (CSV)</button>
+          <button id="exportJsonBtn" type="button" class="btn">حفظ نسخة احتياطية (JSON)</button>
+          <label class="btn" style="margin:0; cursor:pointer;">
+            استعادة نسخة احتياطية (JSON)
+            <input id="importJsonInput" type="file" accept="application/json,.json" style="display:none;" />
+          </label>
+          <button id="demoBtn" type="button" class="btn">إضافة 3 طلاب تجريبيين</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button type="button" data-tab="list" class="active"><span>الطلاب</span></button>
+    <button type="button" data-tab="add"><span>+ إضافة</span></button>
+    <button type="button" data-tab="backup"><span>نسخ احتياطي</span></button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'delta_mobile_students_v1';
+    const toastEl = document.getElementById('toast');
+    const countBadge = document.getElementById('countBadge');
+    const studentsList = document.getElementById('studentsList');
+    const searchInput = document.getElementById('searchInput');
+    const form = document.getElementById('studentForm');
+    const editingIdEl = document.getElementById('editingId');
+    const studentIdEl = document.getElementById('studentId');
+    const fullNameEl = document.getElementById('fullName');
+    const phoneEl = document.getElementById('phone');
+    const trackEl = document.getElementById('track');
+    const notesEl = document.getElementById('notes');
+    const formHeading = document.getElementById('formHeading');
+    const submitBtn = document.getElementById('submitBtn');
+    const cancelEditBtn = document.getElementById('cancelEditBtn');
+
+    function loadStudents() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+      catch { return []; }
+    }
+    function saveStudents(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+    function notify(msg) {
+      toastEl.textContent = msg;
+      toastEl.style.display = 'block';
+      clearTimeout(notify._t);
+      notify._t = setTimeout(() => { toastEl.style.display = 'none'; }, 2800);
+    }
+    function esc(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    function switchTab(name) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById(`view-${name}`).classList.add('active');
+      document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    }
+    document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    function resetForm() {
+      form.reset();
+      editingIdEl.value = '';
+      studentIdEl.disabled = false;
+      formHeading.textContent = 'إضافة طالب جديد';
+      submitBtn.textContent = 'حفظ الطالب على الهاتف';
+      cancelEditBtn.style.display = 'none';
+    }
+
+    function render() {
+      const all = loadStudents();
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = q
+        ? all.filter(s =>
+            s.studentId.toLowerCase().includes(q) ||
+            s.fullName.toLowerCase().includes(q) ||
+            s.track.toLowerCase().includes(q) ||
+            s.phone.toLowerCase().includes(q)
+          )
+        : all;
+
+      countBadge.textContent = all.length === 1 ? '1 طالب' : `${all.length} طلاب`;
+
+      if (!filtered.length) {
+        studentsList.innerHTML = `<div class="card empty">${
+          all.length === 0 ? 'لا يوجد طلاب بعد. اضغط «+ إضافة» بالأسفل لتسجيل أول طالب.' : 'لا توجد نتائج مطابقة للبحث.'
+        }</div>`;
+        return;
+      }
+
+      studentsList.innerHTML = filtered.map(s => `
+        <article class="card">
+          <div class="row between" style="align-items:flex-start;">
+            <div>
+              <strong style="font-size:16px;">${esc(s.fullName)}</strong>
+              <span class="badge" style="margin-right:6px;">#${esc(s.studentId)}</span>
+              <div class="muted" style="margin-top:6px;">المسار: ${esc(s.track)}</div>
+              <div class="muted" style="margin-top:2px;">الهاتف: ${esc(s.phone)}</div>
+            </div>
+          </div>
+          ${s.notes ? `<div class="muted" style="margin-top:8px; padding-top:8px; border-top:1px solid var(--border);">${esc(s.notes)}</div>` : ''}
+          <div class="row" style="margin-top:10px;">
+            <a class="btn btn-sm" href="tel:${esc(s.phone)}">اتصال</a>
+            <button type="button" class="btn btn-sm" data-edit="${esc(s.studentId)}">تعديل</button>
+            <button type="button" class="btn btn-sm btn-danger" data-del="${esc(s.studentId)}">حذف</button>
+          </div>
+        </article>
+      `).join('');
+
+      studentsList.querySelectorAll('[data-edit]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const s = loadStudents().find(x => x.studentId === btn.dataset.edit);
+          if (!s) return;
+          editingIdEl.value = s.studentId;
+          studentIdEl.value = s.studentId;
+          studentIdEl.disabled = true;
+          fullNameEl.value = s.fullName;
+          phoneEl.value = s.phone;
+          trackEl.value = s.track;
+          notesEl.value = s.notes || '';
+          formHeading.textContent = `تعديل الطالب #${s.studentId}`;
+          submitBtn.textContent = 'تحديث البيانات';
+          cancelEditBtn.style.display = 'inline-flex';
+          switchTab('add');
+        });
+      });
+
+      studentsList.querySelectorAll('[data-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.del;
+          if (!confirm(`حذف سجل الطالب رقم ${id}؟`)) return;
+          saveStudents(loadStudents().filter(x => x.studentId !== id));
+          render();
+          notify('تم حذف السجل.');
+        });
+      });
+    }
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const id = studentIdEl.value.trim();
+      const fullName = fullNameEl.value.trim();
+      const phone = phoneEl.value.trim();
+      const track = trackEl.value.trim();
+      const notes = notesEl.value.trim();
+      if (!id || !fullName || !phone || !track) return notify('يرجى تعبئة الحقول المطلوبة.');
+
+      const list = loadStudents();
+      if (editingIdEl.value) {
+        const idx = list.findIndex(x => x.studentId === editingIdEl.value);
+        if (idx !== -1) list[idx] = { ...list[idx], fullName, phone, track, notes };
+        saveStudents(list);
+        resetForm();
+        render();
+        switchTab('list');
+        notify('تم تحديث بيانات الطالب.');
+      } else {
+        if (list.some(x => x.studentId === id)) return notify(`الرقم #${id} مسجّل مسبقًا.`);
+        list.unshift({ studentId: id, fullName, phone, track, notes, createdAt: new Date().toISOString().slice(0, 10) });
+        saveStudents(list);
+        resetForm();
+        render();
+        switchTab('list');
+        notify('تم حفظ الطالب على الهاتف.');
+      }
+    });
+
+    cancelEditBtn.addEventListener('click', () => { resetForm(); switchTab('list'); });
+    searchInput.addEventListener('input', render);
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const list = loadStudents();
+      if (!list.length) return notify('لا توجد بيانات لتصديرها.');
+      const header = ['رقم الطالب', 'الاسم الكامل', 'الهاتف', 'المسار', 'ملاحظات', 'تاريخ التسجيل'];
+      const rows = list.map(s => [s.studentId, s.fullName, s.phone, s.track, s.notes || '', s.createdAt || '']);
+      const csv = '\uFEFF' + [header, ...rows].map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      const a = document.createElement('a'); a.href = url; a.download = 'students.csv'; a.click();
+      URL.revokeObjectURL(url);
+      notify('تم تصدير ملف students.csv');
+    });
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const url = URL.createObjectURL(new Blob([JSON.stringify(loadStudents(), null, 2)], { type: 'application/json' }));
+      const a = document.createElement('a'); a.href = url; a.download = 'students-backup.json'; a.click();
+      URL.revokeObjectURL(url);
+      notify('تم حفظ النسخة الاحتياطية JSON');
+    });
+
+    document.getElementById('importJsonInput').addEventListener('change', async e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (!Array.isArray(parsed)) throw new Error();
+        saveStudents(parsed);
+        render();
+        switchTab('list');
+        notify(`تمت استعادة ${parsed.length} سجل بنجاح.`);
+      } catch {
+        notify('ملف النسخة الاحتياطية غير صالح.');
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('demoBtn').addEventListener('click', () => {
+      const list = loadStudents();
+      const samples = [
+        { studentId: '1001', fullName: 'أحمد محمود', phone: '050-1234567', track: 'الرياضيات', notes: 'مسائي', createdAt: '2026-12-31' },
+        { studentId: '1002', fullName: 'سارة علي', phone: '052-7654321', track: 'اللغة الإنجليزية', notes: 'مستوى B2', createdAt: '2026-12-31' },
+        { studentId: '1003', fullName: 'يوسف خالد', phone: '054-3322110', track: 'البرمجة', notes: 'طالب جديد', createdAt: '2026-12-31' }
+      ];
+      for (const s of samples) {
+        if (!list.some(x => x.studentId === s.studentId)) list.unshift(s);
+      }
+      saveStudents(list);
+      render();
+      switchTab('list');
+      notify('تمت إضافة الطلاب التجريبيين.');
+    });
+
+    let deferredPrompt = null;
+    const installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = 'inline-flex';
+    });
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.style.display = 'none';
+      if (outcome === 'accepted') notify('جارٍ تثبيت التطبيق على شاشتك الرئيسية...');
+    });
+    window.addEventListener('appinstalled', () => {
+      installBtn.style.display = 'none';
+      notify('تم تثبيت التطبيق بنجاح!');
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    }
+    render();
+  </script>
+</body>
+</html>
